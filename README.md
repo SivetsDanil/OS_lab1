@@ -1,43 +1,43 @@
-# IPC lab 1: float sum via anonymous pipe (variant 2)
+# Лабораторная работа 2: сумма чисел с плавающей точкой через неименованный канал (вариант 2)
 
-This example shows how to:
+В этом примере показано, как:
 
-- Create new process (`fork`)
-- Replace process image (`exec`)
-- Create a communication channel (`pipe`)
-- Replace file descriptors (`dup2`)
-- `write` to / `read` from file descriptors
-- `open` / `close` files
-- `wait` until child process exits (`waitpid`)
+- создать новый процесс с помощью `fork`;
+- заменить программу процесса с помощью `exec`;
+- создать канал связи с помощью `pipe`;
+- перенаправить файловые дескрипторы с помощью `dup2`;
+- записывать данные в файловые дескрипторы и читать из них с помощью `write` и `read`;
+- открывать и закрывать файлы с помощью `open` и `close`;
+- дождаться завершения дочернего процесса с помощью `waitpid`.
 
-Parent reads the output filename from the first line of terminal input, then
-forwards user commands (space-separated floats) via pipe1 connected to the
-child's stdin. Child sums the numbers and writes the result to the file.
+Родительский процесс считывает имя выходного файла из первой строки ввода, затем передаёт команды пользователя дочернему процессу через первый канал. Команды содержат числа с плавающей точкой, разделённые пробелами. Дочерний процесс вычисляет их сумму и записывает результат в файл.
 
-## Compiling
+## Компиляция
 
-Bare minimum commands to compile the example:
+Минимальные команды для компиляции:
 
-    cc -o parent parent.c
-    cc -o child child.c
+```bash
+cc -o parent parent.c
+cc -o child child.c
+```
 
-Or with cmake:
+Или с помощью CMake:
 
-    cmake -S . -B build && cmake --build build
+```bash
+cmake -S . -B build && cmake --build build
+```
 
-## Running
+## Запуск
 
-Run parent, type the filename on the first line, then type commands until
-you press `Ctrl-D`:
+Запустите `parent`, введите имя файла в первой строке, затем вводите команды. Для завершения ввода нажмите `Ctrl-D`:
 
-    ./parent
-    out.txt
-    1.5 2.5
-    3
-    <Ctrl-D>
-    cat out.txt
+```text
+./parent
+out.txt
+1.5 2.5
+3
+<Ctrl-D>
+cat out.txt
+```
 
-**IMPORTANT**: parent expects the child executable to be named `child` and be
-located in the current working directory, otherwise exec fails and parent
-reports an error. If you'd like to rename the child executable, you must also
-change the path in the `execl` call in `parent.c`.
+**Важно:** родительский процесс ожидает, что исполняемый файл дочерней программы называется `child` и находится в текущей рабочей директории. Иначе вызов `exec` завершится ошибкой, о которой сообщит родительский процесс. Если вы хотите переименовать исполняемый файл, измените также путь в вызове `execl` в `parent.c`.
